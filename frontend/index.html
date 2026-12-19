@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruitment Dashboard — Elucidate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sidebar-bg': '#0E2F27',
+        'on-sidebar': '#FFFFFF',
+        'sidebar-muted': '#B6C8B8',
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D2E26',
+        'secondary': '#B6C8B8',
+        'on-secondary': '#123C32',
+        'secondary-tint': '#EEF2ED',
+        'surface': '#F6F5EF',
+        'on-surface': '#202825',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202825',
+        'on-surface-muted': '#57605B',
+        'on-surface-subtle': '#6B756F',
+        'outline': '#E4E2D9',
+        'outline-strong': '#DCDAD0',
+        'status-meets-bg': '#E6F0EC',
+        'status-meets-text': '#123C32',
+        'status-meets-border': '#B6C8B8',
+        'status-review-bg': '#FEF7E6',
+        'status-review-text': '#92400E',
+        'status-review-border': '#F3D79B',
+        'status-error-bg': '#FDF0ED',
+        'status-error-text': '#9A3412',
+        'status-error-border': '#F4C7BC',
+        'status-unknown-bg': '#F4F3EE',
+        'status-unknown-text': '#57605B',
+        'status-unknown-border': '#DCDAD0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['34px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+
+<style id="elucidate-sticky-sidebar">
+@media (min-width: 1024px) {
+    #app-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0 !important;
+        align-self: flex-start;
+        overflow-y: auto;
+    }
+}
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-sidebar-bg text-on-sidebar border-r border-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-gutter-lg py-gutter-lg border-b border-sidebar-muted/15">
+        <a href="/index.html" class="block">
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-sidebar block">Elucidate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sidebar-muted uppercase tracking-widest block mt-gutter-xs">Hiring Intelligence</span>
+        </a>
+      </div>
+
+      <!-- Active Campaign Selector -->
+      <div class="px-gutter-md py-gutter-md border-b border-sidebar-muted/15">
+        <label for="campaign-select" data-design-text-token="label-sm" class="font-label text-label-sm text-sidebar-muted uppercase block mb-gutter-xs">Active Campaign</label>
+        <select id="campaign-select" class="w-full rounded bg-primary text-on-sidebar border border-sidebar-muted/25 px-gutter-sm py-gutter-sm font-label text-label-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus:border-secondary">
+          <option value="camp-1">Staff Backend Engineer (BLR)</option>
+          <option value="camp-2">Principal Product Designer (MUM)</option>
+          <option value="camp-3">Senior ML Platform Engineer (HYD)</option>
+          <option value="camp-4">Lead Frontend Architect (Remote)</option>
+        </select>
+      </div>
+
+      <!-- Navigation -->
+      <nav aria-label="Primary Navigation" class="flex-1 px-gutter-sm py-gutter-md flex flex-col gap-gutter-xs">
+        <a href="/index.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-on-sidebar text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="/campaign-workspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Campaign Workspace</span>
+        </a>
+        <a href="/candidate-intake.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg">Candidate Intake</span>
+        </a>
+        <a href="/candidate-intelligence.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Candidate Intelligence</span>
+        </a>
+        <a href="/hiring-simulator.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">What-If Simulator</span>
+        </a>
+        <a href="/reports-publishing.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">description</span>
+          <span data-design-text-token="label-lg">Reports &amp; Publishing</span>
+        </a>
+      </nav>
+
+      <!-- Bottom Connection Footer -->
+      <div class="px-gutter-md py-gutter-md border-t border-sidebar-muted/15">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="conn-dot" class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+          <span id="conn-label" data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar">Preview Mode</span>
+        </div>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-sidebar-muted mt-gutter-xs truncate">http://127.0.0.1:8000</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById('app-sidebar').classList.toggle('hidden')" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Recruitment Dashboard</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Active hiring campaigns, review queues, and simulation readiness across your workspace.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- Segmented Mode Toggle -->
+          <div role="group" aria-label="Data source mode" class="inline-flex items-center p-gutter-xs rounded bg-surface border border-outline">
+            <button type="button" id="btn-mode-preview" onclick="setMode('preview')" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-card text-primary border border-outline font-label text-label-md">
+              <span data-design-text-token="label-md">Design Preview</span>
+            </button>
+            <button type="button" id="btn-mode-live" onclick="setMode('live')" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Live API</span>
+            </button>
+          </div>
+
+          <a href="/campaign-workspace.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Campaign</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Bento KPI Strip -->
+        <section aria-label="Key Recruitment Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Active Campaigns</span>
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-subtle" aria-hidden="true">work</span>
+            </div>
+            <p data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">4</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">3 approved, 1 draft</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Total Candidates</span>
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-subtle" aria-hidden="true">group</span>
+            </div>
+            <p data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">112</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Across all active pipelines</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Pending Human Review</span>
+              <span class="material-symbols-outlined text-headline-sm text-status-review-text" aria-hidden="true">fact_check</span>
+            </div>
+            <p data-design-text-token="display-md" class="font-display text-display-md text-status-review-text tabular-nums">19</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">No auto-rejections</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Ready for Simulation</span>
+              <span class="material-symbols-outlined text-headline-sm text-primary" aria-hidden="true">science</span>
+            </div>
+            <p data-design-text-token="display-md" class="font-display text-display-md text-primary tabular-nums">3</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Criteria &amp; intake verified</p>
+          </article>
+        </section>
+
+        <!-- Preview Campaign Grid -->
+        <section id="preview-campaigns" aria-label="Active Campaigns">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Campaigns</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Showing 4 of 4 campaigns</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Campaign 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Staff Backend Engineer</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums mt-gutter-xs">Bengaluru · ₹18L – ₹26L · 30d notice</p>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">READY</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-outline">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Candidates</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">18</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Needs Review</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-status-review-text tabular-nums">6</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Criteria</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">Approved</p>
+                </div>
+              </div>
+
+              <footer class="flex items-center gap-gutter-sm">
+                <a href="/candidate-intelligence.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Shortlist</span>
+                </a>
+                <a href="/hiring-simulator.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-surface-card text-primary border border-outline hover:bg-secondary-tint transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">What-If Simulator</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Campaign 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Principal Product Designer</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums mt-gutter-xs">Mumbai · ₹24L – ₹34L · 45d notice</p>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-review-bg text-status-review-text border border-status-review-border shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">ANALYZING</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-outline">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Candidates</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">34</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Needs Review</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-status-review-text tabular-nums">8</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Criteria</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">Approved</p>
+                </div>
+              </div>
+
+              <footer class="flex items-center gap-gutter-sm">
+                <a href="/candidate-intelligence.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Shortlist</span>
+                </a>
+                <a href="/hiring-simulator.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-surface-card text-primary border border-outline hover:bg-secondary-tint transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">What-If Simulator</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Campaign 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Senior ML Platform Engineer</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums mt-gutter-xs">Hyderabad · ₹22L – ₹32L · 60d notice</p>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">COMPLETED</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-outline">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Candidates</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">42</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Needs Review</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-status-review-text tabular-nums">5</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Criteria</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">Approved</p>
+                </div>
+              </div>
+
+              <footer class="flex items-center gap-gutter-sm">
+                <a href="/candidate-intelligence.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Shortlist</span>
+                </a>
+                <a href="/hiring-simulator.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-surface-card text-primary border border-outline hover:bg-secondary-tint transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">What-If Simulator</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Campaign 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Lead Frontend Architect</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums mt-gutter-xs">Remote (India) · ₹20L – ₹28L · 30d notice</p>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-unknown-bg text-status-unknown-text border border-status-unknown-border shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">DRAFT</span>
+                </span>
+              </header>
+
+              <div class="grid grid-cols-3 gap-gutter-sm py-gutter-sm border-y border-outline">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Candidates</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">18</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Needs Review</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-muted tabular-nums">0</p>
+                </div>
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle">Criteria</p>
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-muted">Pending</p>
+                </div>
+              </div>
+
+              <footer class="flex items-center gap-gutter-sm">
+                <a href="/campaign-workspace.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Review Criteria</span>
+                </a>
+                <a href="/hiring-simulator.html" class="flex-1 text-center px-gutter-md py-gutter-sm rounded bg-surface-card text-primary border border-outline hover:bg-secondary-tint transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">What-If Simulator</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Live API Empty State (shown when toggled to Live API with no backend campaigns) -->
+        <section id="live-empty-state" hidden aria-label="Live API Empty State" class="bg-surface-card border border-outline rounded-lg p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-secondary-tint flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">folder_open</span>
+          </div>
+          <div class="max-w-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">No live campaigns found</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mt-gutter-xs">Connect your FastAPI backend at http://127.0.0.1:8000 or create your first recruitment campaign to begin screening.</p>
+          </div>
+          <a href="/campaign-workspace.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Campaign</span>
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function setMode(mode) {
+      const previewBtn = document.getElementById('btn-mode-preview');
+      const liveBtn = document.getElementById('btn-mode-live');
+      const previewGrid = document.getElementById('preview-campaigns');
+      const liveEmpty = document.getElementById('live-empty-state');
+      const connLabel = document.getElementById('conn-label');
+
+      if (mode === 'live') {
+        liveBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-surface-card text-primary border border-outline font-label text-label-md';
+        previewBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md';
+        previewGrid.hidden = true;
+        liveEmpty.hidden = false;
+        connLabel.textContent = 'Offline (Live API)';
+      } else {
+        previewBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-surface-card text-primary border border-outline font-label text-label-md';
+        liveBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md';
+        previewGrid.hidden = false;
+        liveEmpty.hidden = true;
+        connLabel.textContent = 'Preview Mode';
+      }
+    }
+  </script>
+
+
+<script type="module" src="./src/pages/dashboard.js"></script>
+</body></html>

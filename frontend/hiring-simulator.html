@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiring What-If Simulator — Elucidate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sidebar-bg': '#0E2F27',
+        'on-sidebar': '#FFFFFF',
+        'sidebar-muted': '#B6C8B8',
+        'primary': '#123C32',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#0D2E26',
+        'secondary': '#B6C8B8',
+        'on-secondary': '#123C32',
+        'secondary-tint': '#EEF2ED',
+        'surface': '#F6F5EF',
+        'on-surface': '#202825',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#202825',
+        'on-surface-muted': '#57605B',
+        'on-surface-subtle': '#6B756F',
+        'outline': '#E4E2D9',
+        'outline-strong': '#DCDAD0',
+        'status-meets-bg': '#E6F0EC',
+        'status-meets-text': '#123C32',
+        'status-meets-border': '#B6C8B8',
+        'status-review-bg': '#FEF7E6',
+        'status-review-text': '#92400E',
+        'status-review-border': '#F3D79B',
+        'status-error-bg': '#FDF0ED',
+        'status-error-text': '#9A3412',
+        'status-error-border': '#F4C7BC',
+        'status-unknown-bg': '#F4F3EE',
+        'status-unknown-text': '#57605B',
+        'status-unknown-border': '#DCDAD0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['34px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+
+<style id="elucidate-sticky-sidebar">
+@media (min-width: 1024px) {
+    #app-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0 !important;
+        align-self: flex-start;
+        overflow-y: auto;
+    }
+}
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-sidebar-bg text-on-sidebar border-r border-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-gutter-lg py-gutter-lg border-b border-sidebar-muted/15">
+        <a href="/index.html" class="block">
+          <span data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-on-sidebar block">Elucidate</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sidebar-muted uppercase tracking-widest block mt-gutter-xs">Hiring Intelligence</span>
+        </a>
+      </div>
+
+      <div class="px-gutter-md py-gutter-md border-b border-sidebar-muted/15">
+        <label for="campaign-select" data-design-text-token="label-sm" class="font-label text-label-sm text-sidebar-muted uppercase block mb-gutter-xs">Active Campaign</label>
+        <select id="campaign-select" class="w-full rounded bg-primary text-on-sidebar border border-sidebar-muted/25 px-gutter-sm py-gutter-sm font-label text-label-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus:border-secondary">
+          <option value="camp-1">Staff Backend Engineer (BLR)</option>
+          <option value="camp-2">Principal Product Designer (MUM)</option>
+          <option value="camp-3">Senior ML Platform Engineer (HYD)</option>
+          <option value="camp-4">Lead Frontend Architect (Remote)</option>
+        </select>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="flex-1 px-gutter-sm py-gutter-md flex flex-col gap-gutter-xs">
+        <a href="/index.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="/campaign-workspace.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">tune</span>
+          <span data-design-text-token="label-lg">Campaign Workspace</span>
+        </a>
+        <a href="/candidate-intake.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-lg">Candidate Intake</span>
+        </a>
+        <a href="/candidate-intelligence.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg">Candidate Intelligence</span>
+        </a>
+        <a href="/hiring-simulator.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-on-sidebar text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">What-If Simulator</span>
+        </a>
+        <a href="/reports-publishing.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sidebar-muted hover:text-on-sidebar hover:bg-primary transition-colors duration-state-change font-label text-label-lg">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">description</span>
+          <span data-design-text-token="label-lg">Reports &amp; Publishing</span>
+        </a>
+      </nav>
+
+      <div class="px-gutter-md py-gutter-md border-t border-sidebar-muted/15">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-sidebar">Preview Mode</span>
+        </div>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-sidebar-muted mt-gutter-xs truncate">http://127.0.0.1:8000</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-20 bg-surface-card border-b border-outline px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById('app-sidebar').classList.toggle('hidden')" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded border border-outline bg-surface-card text-on-surface">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Hiring What-If Simulator</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Model salary cap and notice period trade-offs without mutating live campaign constraints.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div role="group" aria-label="Data source mode" class="inline-flex items-center p-gutter-xs rounded bg-surface border border-outline">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-card text-primary border border-outline font-label text-label-md">
+              <span data-design-text-token="label-md">Design Preview</span>
+            </button>
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Live API</span>
+            </button>
+          </div>
+
+          <a href="/campaign-workspace.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Campaign</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Top Interactive Control Card -->
+        <section aria-label="Constraint Sliders" class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+            <!-- Salary Cap Slider -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline justify-between">
+                <label for="salary-slider" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Annual Salary Cap (INR)</label>
+                <div class="tabular-nums">
+                  <span id="salary-val" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">₹30L</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">vs Baseline ₹26L</span>
+                </div>
+              </div>
+              <input id="salary-slider" type="range" min="12" max="40" step="1" value="30" oninput="document.getElementById('salary-val').textContent = '₹' + this.value + 'L'" class="w-full accent-primary cursor-pointer">
+              <div class="flex justify-between font-label text-label-md text-on-surface-subtle tabular-nums">
+                <span>₹12L</span>
+                <span>₹26L (Baseline)</span>
+                <span>₹40L</span>
+              </div>
+            </div>
+
+            <!-- Notice Period Slider -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline justify-between">
+                <label for="notice-slider" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Max Notice Period (Days)</label>
+                <div class="tabular-nums">
+                  <span id="notice-val" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">45d</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">vs Baseline 30d</span>
+                </div>
+              </div>
+              <input id="notice-slider" type="range" min="0" max="90" step="15" value="45" oninput="document.getElementById('notice-val').textContent = this.value + 'd'" class="w-full accent-primary cursor-pointer">
+              <div class="flex justify-between font-label text-label-md text-on-surface-subtle tabular-nums">
+                <span>0d (Immediate)</span>
+                <span>30d (Baseline)</span>
+                <span>90d</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md border-t border-outline">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Simulations run in sandboxed memory and never overwrite approved campaign constraints.</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="resetSliders()" class="px-gutter-md py-gutter-sm rounded border border-outline bg-surface-card text-primary hover:bg-secondary-tint">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset to Baseline</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">play_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Run Simulation API</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Baseline vs Revised KPI Delta Cards -->
+        <section aria-label="Simulation KPI Deltas" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <article class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Business-Feasible Candidates</span>
+            <div class="flex items-baseline gap-gutter-sm tabular-nums">
+              <span data-design-text-token="display-md" class="font-display text-display-md text-primary">14</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_upward</span>
+                <span>+5 vs Baseline (9)</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">77.8% of total screened pool</p>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Outside Limit Candidates</span>
+            <div class="flex items-baseline gap-gutter-sm tabular-nums">
+              <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface">1</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_downward</span>
+                <span>-5 vs Baseline (6)</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Only 1 candidate exceeds ₹30L cap</p>
+          </article>
+
+          <article class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Unknown Information Candidates</span>
+            <div class="flex items-baseline gap-gutter-sm tabular-nums">
+              <span data-design-text-token="display-md" class="font-display text-display-md text-on-surface-muted">3</span>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-unknown-bg text-status-unknown-text border border-status-unknown-border font-label text-label-sm">Unchanged</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle">Requires intake follow-up</p>
+          </article>
+        </section>
+
+        <!-- Analytics Row: 66% Chart + 33% Strategic Insights -->
+        <section aria-label="Constraint Comparison Analytics" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Left 66% (8 cols): Grouped Bar Chart -->
+          <div class="lg:col-span-8 bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Baseline vs. Revised Pool Distribution</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Candidate counts across feasibility and constraint bottleneck buckets.</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-muted">
+                  <span class="inline-block w-3 h-3 rounded-sm bg-secondary"></span>
+                  <span>Baseline</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface">
+                  <span class="inline-block w-3 h-3 rounded-sm bg-primary"></span>
+                  <span>Revised</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Crisp SVG Grouped Bar Chart -->
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 640 240" class="w-full h-56" role="img" aria-label="Grouped bar chart comparing Baseline and Revised candidate counts">
+                <!-- Horizontal grid lines -->
+                <line x1="40" y1="20" x2="620" y2="20" stroke="#E4E2D9" stroke-width="1"></line>
+                <line x1="40" y1="65" x2="620" y2="65" stroke="#E4E2D9" stroke-width="1"></line>
+                <line x1="40" y1="110" x2="620" y2="110" stroke="#E4E2D9" stroke-width="1"></line>
+                <line x1="40" y1="155" x2="620" y2="155" stroke="#E4E2D9" stroke-width="1"></line>
+                <line x1="40" y1="200" x2="620" y2="200" stroke="#DCDAD0" stroke-width="1"></line>
+
+                <!-- Y-axis labels -->
+                <text x="28" y="24" text-anchor="end" fill="#6B756F" font-size="11" font-family="Inter, sans-serif">16</text>
+                <text x="28" y="69" text-anchor="end" fill="#6B756F" font-size="11" font-family="Inter, sans-serif">12</text>
+                <text x="28" y="114" text-anchor="end" fill="#6B756F" font-size="11" font-family="Inter, sans-serif">8</text>
+                <text x="28" y="159" text-anchor="end" fill="#6B756F" font-size="11" font-family="Inter, sans-serif">4</text>
+                <text x="28" y="204" text-anchor="end" fill="#6B756F" font-size="11" font-family="Inter, sans-serif">0</text>
+
+                <!-- Group 1: Feasible (Baseline 9, Revised 14) -->
+                <rect x="72" y="99" width="26" height="101" rx="3" fill="#B6C8B8"></rect>
+                <rect x="102" y="43" width="26" height="157" rx="3" fill="#123C32"></rect>
+                <text x="100" y="222" text-anchor="middle" fill="#202825" font-size="12" font-family="Inter, sans-serif">Feasible</text>
+
+                <!-- Group 2: Outside Limit (Baseline 6, Revised 1) -->
+                <rect x="188" y="133" width="26" height="67" rx="3" fill="#B6C8B8"></rect>
+                <rect x="218" y="189" width="26" height="11" rx="3" fill="#123C32"></rect>
+                <text x="216" y="222" text-anchor="middle" fill="#202825" font-size="12" font-family="Inter, sans-serif">Outside Limit</text>
+
+                <!-- Group 3: Unknown (Baseline 3, Revised 3) -->
+                <rect x="304" y="166" width="26" height="34" rx="3" fill="#B6C8B8"></rect>
+                <rect x="334" y="166" width="26" height="34" rx="3" fill="#123C32"></rect>
+                <text x="332" y="222" text-anchor="middle" fill="#202825" font-size="12" font-family="Inter, sans-serif">Unknown</text>
+
+                <!-- Group 4: Salary Bottleneck (Baseline 4, Revised 1) -->
+                <rect x="420" y="155" width="26" height="45" rx="3" fill="#B6C8B8"></rect>
+                <rect x="450" y="189" width="26" height="11" rx="3" fill="#123C32"></rect>
+                <text x="448" y="222" text-anchor="middle" fill="#202825" font-size="12" font-family="Inter, sans-serif">Salary Block</text>
+
+                <!-- Group 5: Notice Bottleneck (Baseline 2, Revised 0) -->
+                <rect x="536" y="178" width="26" height="22" rx="3" fill="#B6C8B8"></rect>
+                <rect x="566" y="198" width="26" height="2" rx="1" fill="#123C32"></rect>
+                <text x="564" y="222" text-anchor="middle" fill="#202825" font-size="12" font-family="Inter, sans-serif">Notice Block</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right 33% (4 cols): Strategic Constraint Insights -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <article class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+              <div class="flex items-center gap-gutter-xs text-primary">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">insights</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Primary Bottleneck</h3>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                Salary cap at ₹26L blocks 4 of 6 high-fit engineers. Raising the cap by ₹4L to ₹30L unlocks 3 senior backend candidates immediately.
+              </p>
+            </article>
+
+            <article class="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+              <div class="flex items-center gap-gutter-xs text-primary">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">schedule</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Notice Trade-Off</h3>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                Extending notice tolerance from 30d to 45d resolves 2 additional candidates with zero compensation impact.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Candidate-by-Candidate Impact List -->
+        <section aria-label="Shifted Candidate Feasibility List" class="bg-surface-card border border-outline rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Candidate-by-Candidate Impact</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">5 candidates shifted status</span>
+          </div>
+
+          <div class="divide-y divide-outline">
+            <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Rohan Kulkarni</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Expected ₹28L and 45d notice now within revised ₹30L / 45d limits.</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-error-bg text-status-error-text border border-status-error-border font-label text-label-sm">Outside Limit</span>
+                <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">arrow_forward</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border font-label text-label-sm">Meets</span>
+              </div>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Kavya Krishnan</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Expected ₹29L now within revised ₹30L salary cap.</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-error-bg text-status-error-text border border-status-error-border font-label text-label-sm">Outside Limit</span>
+                <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">arrow_forward</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border font-label text-label-sm">Meets</span>
+              </div>
+            </div>
+
+            <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Arjun Deshpande</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">45d notice period now within revised 45d notice threshold.</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-error-bg text-status-error-text border border-status-error-border font-label text-label-sm">Outside Limit</span>
+                <span class="material-symbols-outlined text-body-md text-on-surface-muted" aria-hidden="true">arrow_forward</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-status-meets-bg text-status-meets-text border border-status-meets-border font-label text-label-sm">Meets</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function resetSliders() {
+      document.getElementById('salary-slider').value = 26;
+      document.getElementById('salary-val').textContent = '₹26L';
+      document.getElementById('notice-slider').value = 30;
+      document.getElementById('notice-val').textContent = '30d';
+    }
+  </script>
+
+
+<script type="module" src="/src/pages/hiring-simulator.js"></script>
+</body></html>

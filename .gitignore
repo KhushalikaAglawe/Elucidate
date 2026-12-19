@@ -60,3 +60,17 @@ uploads/
 node_modules/
 dist/
 .DS_Store
+
+# Frontend and local files
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.venv/
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+.DS_Store
