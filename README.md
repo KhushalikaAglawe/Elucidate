@@ -1,157 +1,196 @@
-# Elucidate
-Evidence-driven AI recruitment and hiring feasibility intelligence agent.
 cd ~/Desktop/Elucidate
 
 cat > README.md <<'EOF'
-# Elucidate — AI Hiring Intelligence
+# Elucidate
 
-An explainable, human-in-the-loop AI recruitment agent
-built for the SuperKreatives Buildathon.
+### Evidence-Driven Hiring Intelligence
 
-## Overview
+**Beyond resume matching. Understand the evidence,
+evaluate the constraints, and make informed hiring decisions.**
 
-Elucidate helps recruitment teams evaluate resumes against
-approved job requirements, identify business feasibility
-constraints, and make evidence-informed hiring decisions.
+Elucidate is a human-in-the-loop AI recruitment agent
+developed for the SuperKreatives Buildathon.
 
-Unlike conventional resume screening systems, Elucidate
-separates technical suitability, evidence coverage, and
-business feasibility rather than relying on a single
-opaque matching score.
+## The Problem
 
-## Key Features
+Recruitment is not simply a skill-matching problem.
 
-- Recruitment Dashboard
-- AI-powered Job Description analysis
-- Human-approved evaluation criteria
-- Batch resume ingestion
-- Supplementary salary and notice-period data intake
-- Evidence-grounded candidate evaluation
-- Technical suitability and evidence coverage scores
-- Business feasibility assessment
-- What-If Hiring Simulator
-- Hiring Manager Alignment Brief
-- AI-generated job advertisement drafts
-- Job platform recommendations
+A technically suitable candidate may exceed the hiring
+budget, have a longer notice period, or provide insufficient
+evidence of essential qualifications.
 
-## Core Innovation
+Conventional resume matching scores can obscure these
+distinctions and create misleading recommendations.
 
-### Hiring What-If Simulator
+## Our Solution
 
-Recruiters can explore revised salary budgets and notice
-period constraints to understand potential changes in
-candidate feasibility without modifying the original
-campaign constraints.
+Elucidate separates recruitment intelligence into three
+independent dimensions:
 
-### Evidence-Based Evaluation
+| Dimension | Purpose |
+|---|---|
+| Technical Fit | Evaluates documented alignment with approved requirements |
+| Evidence Coverage | Measures how much of the evaluation is supported by resume evidence |
+| Business Feasibility | Evaluates declared compensation and notice period against hiring constraints |
 
-Candidate evaluations are designed to reference resume
-evidence. Missing information is treated as unknown
-rather than automatically classified as a failure.
+Missing information remains unknown rather than becoming
+an automatic rejection.
 
-## Architecture
+## Core Features
 
-Frontend: HTML, JavaScript, Tailwind CSS, Vite
+### 1. Recruitment Dashboard
+Centralized visibility into recruitment campaigns,
+candidate pools, and review requirements.
 
-Backend: Python, FastAPI, Pydantic
+### 2. Campaign Workspace
+AI-powered job description analysis, editable evaluation
+criteria, source excerpts, scoring weights, human approval,
+and criteria versioning.
 
-Database: SQLite
+### 3. Candidate Intake
+Batch PDF and DOCX resume ingestion with supplementary
+candidate-declared compensation and availability data.
 
-AI Provider: Groq
+### 4. Candidate Intelligence
+Evidence-grounded evaluations, verified resume excerpts,
+strengths, missing information, and documented support.
 
-Document Processing: PyMuPDF, Pandas
+### 5. Hiring What-If Simulator
+Explore salary and notice period trade-offs without
+modifying the original campaign constraints.
 
-## Project Structure
+### 6. Reports & Publishing
+Hiring manager alignment briefs, AI-generated job
+advertisement drafts, and role-based platform recommendations.
 
-    Elucidate/
-    ├── backend/
-    │   ├── app/
-    │   │   ├── agents/
-    │   │   ├── api/
-    │   │   ├── core/
-    │   │   ├── db/
-    │   │   ├── models/
-    │   │   ├── schemas/
-    │   │   ├── services/
-    │   │   └── utils/
-    │   ├── tests/
-    │   ├── requirements.txt
-    │   └── .env.example
-    ├── frontend/
-    │   ├── src/
-    │   ├── index.html
-    │   ├── campaign-workspace.html
-    │   ├── candidate-intake.html
-    │   ├── candidate-intelligence.html
-    │   ├── hiring-simulator.html
-    │   └── reports-publishing.html
-    ├── docs/
-    └── README.md
+## What Makes Elucidate Different?
+
+- Separates technical fit from business feasibility.
+- Validates AI-generated evidence against extracted source text.
+- Preserves unknown information instead of assuming failure.
+- Identifies hiring bottlenecks through scenario simulation.
+- Maintains criteria version history.
+- Keeps recruitment decisions under human supervision.
+
+## System Workflow
+
+```mermaid
+flowchart TD
+    A[Job Description] --> B[AI Criteria Extraction]
+    B --> C[Recruiter Review and Approval]
+    C --> D[Batch Resume Intake]
+    D --> E[AI Evidence Extraction]
+    E --> F[Python Evidence Validation]
+    F --> G[Deterministic Scoring]
+    G --> H[Candidate Intelligence]
+    H --> I[Business Feasibility]
+    I --> J[What-If Simulator]
+    J --> K[Hiring Manager Brief]
+    C --> L[Job Posting Generation]
+    L --> M[Platform Recommendations]
+```
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, JavaScript, Tailwind CSS, Vite |
+| Backend | Python, FastAPI |
+| Database | SQLite, SQLAlchemy |
+| AI | Groq API |
+| Validation | Pydantic |
+| Document Processing | PyMuPDF, python-docx |
+| Version Control | Git and GitHub |
 
 ## Local Setup
 
+### Prerequisites
+
+- Python 3.12
+- Node.js and npm
+- Valid Groq API key
+
 ### Backend
 
-    cd backend
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    cp .env.example .env
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
 
-Configure the Groq API key in backend/.env.
-
-Never commit API credentials.
+Configure the Groq API key in `backend/.env`.
 
 Start the backend:
 
-    python -m uvicorn app.main:app --port 8000
+```bash
+python -m uvicorn app.main:app --port 8000
+```
 
-API documentation:
-
+Swagger API documentation:
 http://127.0.0.1:8000/docs
 
 ### Frontend
 
-Open a separate terminal:
+Open another terminal:
 
-    cd frontend
-    npm install
-    npm run dev
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Application:
+Open http://localhost:5173
 
-http://localhost:5173
+## Testing
 
-## Responsible AI
+Run the backend integrity regression suite:
 
-- Human approval of evaluation criteria
-- No automatic candidate rejection
-- Missing information remains unknown
-- Evidence-based candidate explanations
-- Separate technical and business assessments
-- Human review before publishing job advertisements
+```bash
+cd backend
+python -m tests.test_core_integrity
+```
 
-Use synthetic resumes for demonstrations.
-Personal candidate information must be protected.
+Build the frontend:
 
-## MVP Limitations
+```bash
+cd frontend
+npm run build
+```
 
-- External AI services require valid API credentials.
-- Generated job postings require human review for
-  completeness and accuracy.
-- Candidate feasibility depends on available intake data.
-- Job platform recommendations do not automatically
-  publish advertisements.
-- This MVP is not a production-certified hiring system.
+## Responsible AI and Data Privacy
 
-## Developed By
+Elucidate is a decision-support system, not an autonomous
+hiring authority.
 
-Khushalika Aglawe
+- Recruiters approve evaluation criteria.
+- Evidence matching supports traceability, not proof of ability.
+- Missing information requires human clarification.
+- Technical scores do not constitute hiring decisions.
+- Job advertisements require human review before publication.
 
-Computer Science and Engineering
+Demonstrations should use synthetic candidate data only.
+
+Never commit API keys, resumes, personal information,
+database files, or private backups.
+
+## Current Limitations
+
+- This is a local, single-user buildathon MVP.
+- Production authentication and access control are not implemented.
+- Live AI functionality requires valid API credentials.
+- Resume extraction and AI interpretation can contain errors.
+- Complete immutable audit logging and privacy lifecycle
+  management remain future work.
+- Job platform recommendations do not automatically publish jobs.
+
+## Developer
+
+**Khushalika Aglawe**
+
+Computer Science and Engineering  
 G H Raisoni College of Engineering, Nagpur
 
-SuperKreatives Buildathon 2026
+Built for **SuperKreatives Buildathon 2026**.
 EOF
-
-echo "README created successfully"
