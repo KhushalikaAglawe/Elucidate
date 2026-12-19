@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SimulationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
     scenario_name: str = Field(
         default="Hiring What-If Scenario",

@@ -310,9 +310,13 @@ async function setMode(mode) {
 
       selector.value = activeId;
 
-    } else if (campaigns.length) {
-
+    } else if (campaigns.length && activeId == null &&
+        !new URLSearchParams(location.search).has("campaign_id")) {
       selector.value = campaigns[0].id;
+    } else {
+      selector.add(new Option("Select a campaign", ""));
+      selector.value = "";
+      setCampaignId(null);
 
     }
 

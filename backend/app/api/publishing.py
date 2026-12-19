@@ -86,6 +86,9 @@ def generate_job_post(
         Criterion.is_approved.is_(True)
     ).all()
 
+    if campaign.status != "READY" or not criteria:
+        raise HTTPException(409, "Approve role criteria before generating a job post")
+
     version = campaign.criteria_version
 
     role = {

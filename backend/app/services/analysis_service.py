@@ -139,6 +139,18 @@ def analyze_candidate(
         if campaign.criteria_version != criteria_version:
             raise ValueError("Criteria changed during analysis")
 
+        job = db.get(AnalysisJob, job_id)
+        candidate = db.get(Candidate, candidate_id)
+
+        if not job or job.status != "PROCESSING":
+            return
+
+        if not candidate or candidate.analysis_status != "PROCESSING":
+            return
+
+        if job.completed_count + job.failed_count >= job.total_candidates:
+            return
+
         evaluation = db.query(Evaluation).filter(
             Evaluation.candidate_id == candidate_id,
             Evaluation.criteria_version == criteria_version
@@ -194,8 +206,16 @@ def mark_failed(candidate_id, job_id, error):
         candidate = db.get(Candidate, candidate_id)
         job = db.get(AnalysisJob, job_id)
 
-        if candidate:
-            candidate.analysis_status = "FAILED"
+        if not job or job.status != "PROCESSING":
+            return
+
+        if not candidate or candidate.analysis_status != "PROCESSING":
+            return
+
+        if job.completed_count + job.failed_count >= job.total_candidates:
+            return
+
+        candidate.analysis_status = "FAILED"
 
         if job:
 
@@ -291,7 +311,7 @@ def run_analysis_job(
 
                 job = db.get(AnalysisJob, job_id)
 
-                if job:
+                if job and job.status == "PROCESSING":
 
                     if job.completed_count == job.total_candidates:
                         job.status = "COMPLETED"

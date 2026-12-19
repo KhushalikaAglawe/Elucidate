@@ -89,6 +89,7 @@ class Criterion(Base):
     name = Column(String(150), nullable=False)
     category = Column(String(50), nullable=False)
     description = Column(Text)
+    source_excerpt = Column(Text, nullable=True)
 
     weight = Column(Float, default=1.0, nullable=False)
 

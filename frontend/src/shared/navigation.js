@@ -26,34 +26,45 @@ export async function initializeCampaignNavigation() {
 
   }
 
-  if (!campaigns.length) {
+  const params = new URLSearchParams(location.search);
+  const explicit = params.has("campaign_id");
+  const newMode = params.get("new") === "1";
+  const requested = getCampaignId();
+  const campaign = newMode ? null :
+    campaigns.find(item => item.id === requested) ||
+    (explicit ? null : requested ? null : campaigns[0]);
 
-    selector.add(new Option("No campaigns", ""));
-
-    throw new Error(
-      "Create a hiring campaign first."
-    );
-
+  for (const link of document.querySelectorAll("header a")) {
+    if (link.textContent.includes("Create Campaign")) {
+      link.href = "/campaign-workspace.html?new=1";
+    }
   }
 
-  const campaign = campaigns.find(
-    item => item.id === getCampaignId()
-  ) || campaigns[0];
+  selector.addEventListener("change", () => {
+    if (!selector.value) return;
+    setCampaignId(selector.value);
+    location.href = campaignURL(location.pathname, selector.value);
+  });
+
+  if (!campaign) {
+    selector.add(new Option(newMode ? "New campaign" :
+      campaigns.length ? "Select a campaign" : "No campaigns", ""));
+    selector.value = "";
+    setCampaignId(null);
+    if (newMode) return null;
+    throw new Error(campaigns.length ?
+      "Campaign not found. Select a valid campaign from the sidebar." :
+      "Create a hiring campaign first.");
+  }
 
   selector.value = campaign.id;
-
   setCampaignId(campaign.id);
-
-  selector.addEventListener("change", () => {
-
-    setCampaignId(selector.value);
-
-    location.href = campaignURL(
-      location.pathname,
-      selector.value
-    );
-
-  });
+  for (const link of document.querySelectorAll("#app-sidebar a")) {
+    const path = link.getAttribute("href");
+    if (path && /^(?:\/|\.\/)?[a-z-]+\.html$/.test(path)) {
+      link.href = campaignURL(path, campaign.id);
+    }
+  }
 
   const mode = document.querySelector(
     '[aria-label="Data source mode"]'

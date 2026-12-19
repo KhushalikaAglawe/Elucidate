@@ -103,6 +103,8 @@ def simulate_campaign(
         notice
     )
 
+    result["criteria_version"] = campaign.criteria_version
+
     simulation = Simulation(
         campaign_id=campaign_id,
         scenario_name=payload.scenario_name,
@@ -150,6 +152,7 @@ def list_simulations(
     return [
         {
             "id": item.id,
+            "created_at": item.created_at.isoformat(),
             "scenario_name": item.scenario_name,
             "proposed_salary_max_inr": item.proposed_salary_max_inr,
             "proposed_notice_days": item.proposed_notice_days,

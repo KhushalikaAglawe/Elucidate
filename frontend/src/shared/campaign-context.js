@@ -6,8 +6,8 @@ export function getCampaignId() {
 
   if (params.get("new") === "1") return null;
 
-  return params.get("campaign_id")
-    || localStorage.getItem(KEY);
+  if (params.has("campaign_id")) return params.get("campaign_id");
+  return localStorage.getItem(KEY);
 }
 
 export function setCampaignId(id) {

@@ -319,7 +319,9 @@ async function runSimulation(event) {
         renderBottlenecks(result.revised.bottlenecks);
         renderOptions(result.constraint_options);
 
-        message.textContent = "Simulation completed successfully.";
+        message.textContent = result.revised.total_candidates === 0
+            ? "No candidates in this campaign. Upload resumes before comparing scenarios."
+            : `Simulated ${money(result.revised.salary_max_inr)} / ${result.revised.maximum_notice_days ?? "Not configured"} days. ${result.revised.documented_and_feasible} candidates have required evidence and are within limits. Original campaign unchanged.`;
 
         await loadHistory();
 
@@ -376,7 +378,10 @@ async function loadHistory() {
                 `Feasible: ${item.baseline_feasible_count ?? 0}` +
                 ` → ${item.revised_feasible_count ?? 0}`;
 
-            row.append(title, details);
+            const meta = document.createElement("p");
+        meta.className = "text-xs text-on-surface-muted mt-1";
+        meta.textContent = item.results?.criteria_version ? "Criteria version " + item.results.criteria_version : "Criteria version not recorded";
+        row.append(title, details, meta);
             container.appendChild(row);
         }
 

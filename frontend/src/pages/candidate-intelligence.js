@@ -102,6 +102,13 @@ function setProgress(job) {
     (job.completed_count || 0) +
     (job.failed_count || 0);
 
+  if (processed > total) {
+    $("batch-progress-bar").style.width = "0%";
+    $("batch-progress-text").textContent =
+      "Previous batch has inconsistent counters. Candidate evaluations are shown separately.";
+    return;
+  }
+
   const percent = total
     ? Math.round(processed / total * 100)
     : 0;
@@ -110,7 +117,7 @@ function setProgress(job) {
     `${percent}%`;
 
   $("batch-progress-text").textContent =
-    `${processed} / ${total} processed (${percent}%)` +
+    `Last batch: ${processed} / ${total} processed (${percent}%)` +
     ` · ${job.completed_count || 0} completed` +
     ` · ${job.failed_count || 0} failed` +
     ` · ${job.status}`;
@@ -392,6 +399,18 @@ function renderCandidates() {
 
     cells[1].querySelector("span").textContent =
       percentage(score?.technical_score);
+    if (score) {
+      cells[1].appendChild(element("p", "text-xs text-on-surface-muted mt-1",
+        "Documented support: " + percentage(score.documented_support)));
+      const supported = (score.strengths || []).slice(0, 3).join(", ");
+      const missing = (score.criterion_findings || [])
+        .filter(item => item.is_required && item.status !== "DEMONSTRATED")
+        .map(item => item.criterion_name).join(", ");
+      cells[0].appendChild(element("p", "text-xs text-primary mt-2",
+        supported ? "Documented: " + supported : "No direct demonstrated criteria"));
+      cells[0].appendChild(element("p", "text-xs text-on-surface-muted mt-1",
+        missing ? "Required review: " + missing : "Check required evidence in Inspect"));
+    }
 
     const bar = cells[1].querySelector(
       '[style*="width"]'
@@ -422,7 +441,7 @@ function renderCandidates() {
     );
 
     cells[4].querySelector("span").textContent =
-      candidate.analysis_status;
+      score ? candidate.analysis_status : candidate.analysis_status === "COMPLETED" ? "NOT EVALUATED" : candidate.analysis_status;
 
     changeBadge(
       cells[5],
@@ -486,6 +505,7 @@ async function loadResults() {
   feasibility = businessData.candidates || [];
 
   renderCandidates();
+  if (candidates.length) notify(`${recommendations.length} / ${candidates.length} evaluated for criteria v${campaign.criteria_version}. Sorted by documented support (fit × coverage). Human review required.`);
 }
 
 
@@ -565,6 +585,7 @@ runButton.addEventListener("click", async () => {
     notify("Starting Groq batch analysis…");
 
     drawer.hidden = true;
+    inspectionVersion++;
 
     const job = await analysisAPI.run(
       campaign.id

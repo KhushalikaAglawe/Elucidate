@@ -3,7 +3,8 @@ from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.entities import Campaign, Criterion
+from app.models.entities import Campaign, Criterion, Candidate, AnalysisJob
+from app.services.analysis_service import start_lock
 
 from app.schemas.campaign import (
     CampaignCreate,
@@ -13,7 +14,7 @@ from app.schemas.campaign import (
     JDAnalysis
 )
 
-from app.agents.jd_agent import JDAgent
+from app.agents.jd_agent import JDAgent, normalize_text
 
 
 router = APIRouter(
@@ -139,9 +140,7 @@ def analyze_jd(
                 campaign_id=campaign_id,
                 criteria_version=version,
                 is_approved=False,
-                **item.model_dump(
-                    exclude={"source_excerpt"}
-                )
+                **item.model_dump()
             )
         )
 
@@ -182,7 +181,20 @@ def approve_criteria(
     db: Session = Depends(get_db)
 ):
 
+    with start_lock:
+        return _approve_criteria(campaign_id, payload, db)
+
+
+def _approve_criteria(campaign_id, payload, db):
     campaign = find_campaign(campaign_id, db)
+
+    if payload.expected_version is not None and payload.expected_version != campaign.criteria_version:
+        raise HTTPException(409, "Criteria changed. Reload and review again.")
+    if db.query(AnalysisJob).filter(
+        AnalysisJob.campaign_id == campaign_id,
+        AnalysisJob.status.in_(["PENDING", "PROCESSING"])
+    ).first():
+        raise HTTPException(409, "Wait for the current analysis batch to finish.")
 
     names = [
         item.name.strip().casefold()
@@ -196,8 +208,23 @@ def approve_criteria(
             detail="Duplicate criteria"
         )
 
+    if not any(item.is_required for item in payload.criteria):
+        raise HTTPException(422, "Approve at least one required criterion")
+
+    for item in payload.criteria:
+        if not item.name.strip():
+            raise HTTPException(422, "Criterion name cannot be blank")
+        if item.source_excerpt is not None:
+            excerpt = normalize_text(item.source_excerpt)
+            if not excerpt or excerpt not in normalize_text(campaign.job_description):
+                raise HTTPException(422, f"JD source excerpt does not match: {item.name}")
+
     if campaign.status == "READY":
         campaign.criteria_version += 1
+        # Keep earlier criteria and evaluations for audit; invalidate current view.
+        db.query(Candidate).filter(
+            Candidate.campaign_id == campaign_id
+        ).update({Candidate.analysis_status: "PENDING"}, synchronize_session=False)
 
     version = campaign.criteria_version
 

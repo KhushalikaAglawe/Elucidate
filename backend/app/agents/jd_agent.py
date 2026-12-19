@@ -25,6 +25,9 @@ Identify:
 
 Rules:
 - Never invent requirements.
+- Extract each explicitly named required or preferred skill separately, including
+  every item in comma-separated lists. Before returning, check the whole JD
+  for omitted requirements. Do not combine Python, SQL, Excel, etc. into one item.
 - Exclude irrelevant personal characteristics.
 - Provide an exact source excerpt for every criterion.
 - Use provisional weight 1.0.

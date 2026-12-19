@@ -86,12 +86,20 @@ def analyze_campaign(
         if not candidates:
             raise HTTPException(400, "Upload resumes first")
 
-        candidate_ids = [
-            candidate.id
-            for candidate in candidates
-        ]
-
         version = campaign.criteria_version
+        completed_ids = {
+            row[0] for row in db.query(Evaluation.candidate_id).join(
+                Candidate, Candidate.id == Evaluation.candidate_id
+            ).filter(
+                Candidate.campaign_id == campaign_id,
+                Candidate.analysis_status == "COMPLETED",
+                Evaluation.criteria_version == version
+            ).all()
+        }
+        candidates = [candidate for candidate in candidates if candidate.id not in completed_ids]
+        if not candidates:
+            raise HTTPException(409, "All candidates already evaluated for this criteria version. Revise criteria or upload new resumes.")
+        candidate_ids = [candidate.id for candidate in candidates]
 
         job = AnalysisJob(
             campaign_id=campaign_id,
@@ -245,8 +253,8 @@ def candidate_evaluation(
         Evaluation.criteria_version == campaign.criteria_version
     ).first()
 
-    if not evaluation:
-        raise HTTPException(404, "Evaluation not found")
+    if not evaluation or candidate.analysis_status != "COMPLETED":
+        raise HTTPException(404, "No completed evaluation for current criteria")
 
     result = evaluation_response(candidate, evaluation, campaign)
 

@@ -21,6 +21,8 @@ formSection.appendChild(message);
 
 let campaign = null;
 let criteria = [];
+let editing = false;
+let analysisContext = {};
 
 const fields = [
     "job-title",
@@ -89,7 +91,7 @@ function fillCampaign(data) {
     $("job-location").value = data.location ?? "";
 
     $("employment-type").value =
-        data.employment_type ?? "Full-time";
+        data.employment_type ?? "";
 
     $("min-salary").value =
         data.salary_min_inr ?? "";
@@ -151,7 +153,7 @@ function optionalNumber(id) {
 
     const number = Number(value);
 
-    if (!Number.isFinite(number) || number < 0) {
+    if (!Number.isSafeInteger(number) || number < 0) {
         throw new Error("Enter valid salary and notice values.");
     }
 
@@ -186,6 +188,7 @@ async function createCampaign() {
     const payload = {
         job_title: title,
         location: $("job-location").value.trim() || null,
+        employment_type: $("employment-type").value || null,
         job_description: jd,
         salary_min_inr: minSalary,
         salary_max_inr: maxSalary,
@@ -254,66 +257,12 @@ async function generateCriteria() {
             );
         }
 
-        // Render the actual POST response directly.
-        function findCriteria(data) {
-
-            if (!data || typeof data !== "object") {
-                return null;
-            }
-
-            if (Array.isArray(data)) {
-
-                if (
-                    data.length > 0 &&
-                    data.every(item =>
-                        item &&
-                        typeof item.name === "string" &&
-                        (
-                            "category" in item ||
-                            "is_required" in item
-                        )
-                    )
-                ) {
-                    return { criteria: data };
-                }
-            }
-
-            if (
-                Array.isArray(data.criteria) &&
-                data.criteria.length > 0 &&
-                data.criteria.every(item =>
-                    item &&
-                    typeof item.name === "string"
-                )
-            ) {
-                return data;
-            }
-
-            for (const value of Object.values(data)) {
-
-                const found = findCriteria(value);
-
-                if (found) return found;
-            }
-
-            return null;
+        if (!Array.isArray(result.criteria)) {
+            throw new Error("Unexpected JD analysis response.");
         }
-
-        console.log("JD response:", result);
-
-        const analysis = findCriteria(result);
-
-        if (!analysis) {
-
-            throw new Error(
-                "No criteria found in API response. Response fields: " +
-                Object.keys(result ?? {}).join(", ")
-            );
-        }
-
-        criteria = analysis.criteria;
-
-        renderCriteria(analysis);
+        criteria = result.criteria;
+        analysisContext = result;
+        renderCriteria(result);
 
         showMessage(
             `${criteria.length} criteria generated successfully.`
@@ -330,7 +279,8 @@ async function generateCriteria() {
     }
 }
 
-function renderCriteria(result = {}) {
+function renderCriteria(result = analysisContext) {
+    const locked = isApproved() && !editing;
 
     const heading = panel.firstElementChild;
 
@@ -347,6 +297,13 @@ function renderCriteria(result = {}) {
 
         panel.appendChild(summary);
     }
+
+    const note = document.createElement("p");
+    note.className = "text-sm text-on-surface-muted";
+    note.textContent = locked
+        ? "Approved criteria version " + campaign.criteria_version
+        : "Check every JD requirement. Add missing skills, remove incorrect criteria and verify the source before approval.";
+    panel.appendChild(note);
 
     renderGroup(
         "Required Criteria",
@@ -377,15 +334,32 @@ function renderCriteria(result = {}) {
     approveButton.className =
         "w-full bg-primary text-on-primary rounded-lg p-3";
 
-    approveButton.textContent = isApproved()
-        ? "Criteria Approved"
-        : "Approve Criteria";
+    approveButton.textContent = locked
+        ? "Revise approved criteria"
+        : editing ? "Approve new version" : "Approve Criteria";
 
-    approveButton.disabled = isApproved();
+    if (!locked) {
+        const add = document.createElement("button");
+        add.type = "button";
+        add.className = "w-full border border-outline rounded-lg p-2";
+        add.textContent = "+ Add criterion";
+        add.addEventListener("click", () => {
+            criteria.push({name:"", category:"SKILL", is_required:true, weight:1, source_excerpt:null});
+            renderCriteria();
+        });
+        panel.appendChild(add);
+    }
 
     approveButton.addEventListener(
         "click",
-        approveCriteria
+        () => {
+            if (locked) {
+                editing = true;
+                renderCriteria();
+            } else {
+                approveCriteria();
+            }
+        }
     );
 
     panel.appendChild(approveButton);
@@ -452,7 +426,7 @@ function renderGroup(title, items) {
 
         input.value = criterion.weight ?? 1;
 
-        input.disabled = isApproved();
+        input.disabled = isApproved() && !editing;
 
         input.className =
             "w-full rounded border border-outline mt-2";
@@ -472,6 +446,50 @@ function renderGroup(title, items) {
             weightLabel,
             input
         );
+
+        if (!isApproved() || editing) {
+            const label = document.createElement("label");
+            label.textContent = "Criterion name";
+            label.className = "block text-sm mt-3";
+            const field = document.createElement("input");
+            field.className = "w-full rounded border border-outline";
+            field.value = criterion.name;
+            field.addEventListener("input", () => { criterion.name = field.value; });
+            label.appendChild(field);
+            const cat = document.createElement("select");
+            cat.setAttribute("aria-label", "Criterion category");
+            cat.className = "w-full rounded border border-outline mt-2";
+            for (const value of ["SKILL","EXPERIENCE","EDUCATION","PROJECT","CERTIFICATION","OTHER"]) {
+                cat.add(new Option(value, value));
+            }
+            cat.value = criterion.category;
+            cat.addEventListener("change", () => { criterion.category = cat.value; });
+            const required = document.createElement("button");
+            required.type = "button";
+            required.className = "border border-outline rounded p-2 mt-2 mr-2";
+            required.textContent = criterion.is_required ? "Make preferred" : "Make required";
+            required.addEventListener("click", () => {
+                criterion.is_required = !criterion.is_required;
+                renderCriteria();
+            });
+            const sourceLabel = document.createElement("label");
+            sourceLabel.textContent = "Exact JD excerpt (optional for recruiter-defined criteria)";
+            sourceLabel.className = "block text-sm mt-3";
+            const source = document.createElement("textarea");
+            source.className = "w-full rounded border border-outline";
+            source.value = criterion.source_excerpt || "";
+            source.addEventListener("input", () => { criterion.source_excerpt = source.value.trim() || null; });
+            sourceLabel.appendChild(source);
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "border border-outline rounded p-2 mt-2";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+                criteria = criteria.filter(item => item !== criterion);
+                renderCriteria();
+            });
+            card.append(label, cat, sourceLabel, required, remove);
+        }
 
         section.appendChild(card);
     }
@@ -515,7 +533,13 @@ async function approveCriteria() {
 
     const button = $("approve-criteria-live");
 
-    if (!criteria.length || !campaign) return;
+    if (!campaign) return;
+    if (!criteria.length || !criteria.some(item => item.is_required) ||
+        criteria.some(item => !item.name.trim())) {
+        showMessage("Enter all names and at least one required criterion.", true);
+        return;
+    }
+    if (editing && !window.confirm("Save a new criteria version? Previous evaluations will be retained, but candidates must be reanalyzed.")) return;
 
     if (criteria.some(item =>
         !Number.isFinite(Number(item.weight)) ||
@@ -536,7 +560,7 @@ async function approveCriteria() {
     try {
 
         const payload = {
-
+            expected_version: campaign.criteria_version,
             criteria: criteria.map(item => ({
 
                 name: item.name,
@@ -548,7 +572,7 @@ async function approveCriteria() {
             }))
         };
 
-        await request(
+        criteria = await request(
             `/campaigns/${campaign.id}/criteria`,
             {
                 method: "PUT",
@@ -571,8 +595,8 @@ async function approveCriteria() {
             button.textContent = "Criteria Approved";
             generateButton.disabled = true;
 
-            panel.querySelectorAll("input")
-                .forEach(input => input.disabled = true);
+            editing = false;
+            renderCriteria();
 
         } else {
 
@@ -591,7 +615,7 @@ async function approveCriteria() {
 
     } finally {
 
-        button.disabled = isApproved();
+        button.disabled = false;
     }
 }
 
@@ -660,6 +684,7 @@ async function initialize() {
 
     } catch (error) {
 
+        generateButton.disabled = true;
         renderEmpty("Unable to load saved criteria.");
 
         showMessage(error.message, true);

@@ -52,6 +52,10 @@ tableBody.replaceChildren();
 
 resumeInput.disabled = true;
 csvInput.disabled = true;
+const privacyNote = document.createElement("p");
+privacyNote.className = "text-sm text-on-surface-muted border border-outline rounded p-3 mt-3";
+privacyNote.textContent = "Demo workspace: upload synthetic resumes only. Resumes are stored as extracted text locally and sent to the configured AI provider for analysis. Salary and notice period require declared intake data.";
+zones.before(privacyNote);
 
 
 function createMessage(parent) {

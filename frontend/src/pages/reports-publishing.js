@@ -387,6 +387,11 @@ async function loadSavedPost() {
 
         jobPost = await reportsAPI.getJobPost(campaign.id);
 
+        if (jobPost.criteria_version_stale) {
+            $("job-post-preview").value = "";
+            $("post-message").textContent = "Draft belongs to earlier criteria. Generate again before copying or downloading.";
+            return;
+        }
         renderJobPost(jobPost);
 
         $("post-message").textContent =

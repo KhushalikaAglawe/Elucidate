@@ -57,6 +57,7 @@ class CriterionInput(BaseModel):
     ]
 
     description: str | None = None
+    source_excerpt: str | None = None
     is_required: bool
     weight: float = Field(default=1.0, gt=0)
 
@@ -88,3 +89,4 @@ class JDAnalysis(BaseModel):
 class CriteriaApproval(BaseModel):
 
     criteria: list[CriterionInput] = Field(min_length=1)
+    expected_version: int | None = Field(default=None, ge=1)
