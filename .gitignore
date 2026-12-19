@@ -29,3 +29,34 @@ dist/
 
 # macOS files
 .DS_Store
+# Elucidate local configuration
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+uploads/
+node_modules/
+dist/
+.DS_Store
+
+# Elucidate local configuration
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+uploads/
+node_modules/
+dist/
+.DS_Store
